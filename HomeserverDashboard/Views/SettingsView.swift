@@ -9,7 +9,7 @@ struct SettingsView: View {
                 KeychainSecretSection(
                     title: "carplay-api Token",
                     placeholder: "Bearer token",
-                    footer: "Erzeugt per kubeseal beim Einrichten von carplay-api — siehe capulus-core/3-apps-workloads/300d0-carplay-api.md \"Ersteinrichtung\" im Repo pkr-lab-docs.",
+                    footer: "Erzeugt per kubeseal beim Einrichten von carplay-api — siehe capulus/capulus-core/02000_Tech/02800_Geraete/02802_CarplayApi/index.md \"Ersteinrichtung\" im Repo pkr-lab/docs.",
                     noun: .token,
                     read: KeychainService.shared.getToken,
                     save: KeychainService.shared.saveToken,
@@ -29,7 +29,7 @@ struct SettingsView: View {
                 KeychainSecretSection(
                     title: "Vereinsheim-WoL-Agent-Token",
                     placeholder: "Bearer token",
-                    footer: "Auf dem Pi selbst erzeugt (capulus-ansible/3-apps-workloads/30020-vereinsheim-alarmmonitor.md im Repo pkr-lab-docs, Abschnitt \"Wake-on-LAN für den Windows-PC\") — auslesen mit: ssh pela@vereinsheim-alarmmonitor sudo cat /etc/banana-pi-wol-agent/token",
+                    footer: "Auf dem Pi selbst erzeugt (capulus/capulus-ansible/00000_Hardware/00200_Kiosks/00202_VereinsheimAlarmmonitor/index.md im Repo pkr-lab/docs, Abschnitt \"Wake-on-LAN für den Windows-PC\") — auslesen mit: ssh pela@vereinsheim-alarmmonitor sudo cat /etc/banana-pi-wol-agent/token",
                     noun: .token,
                     read: KeychainService.shared.getWolAgentToken,
                     save: KeychainService.shared.saveWolAgentToken,

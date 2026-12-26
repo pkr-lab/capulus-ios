@@ -267,7 +267,7 @@ private struct HomeserverPowerCard: View {
                     }
                 }
 
-                Text("Kein Wake-on-LAN möglich. ControlPlane-0 läuft dauerhaft; ohne ihn ist die Kubernetes-API nicht schreibbar, auch wenn ControlPlane-1 läuft (siehe capulus-ansible/a-betriebssystem/a0010-overview.md im Repo pkr-lab-docs).")
+                Text("Kein Wake-on-LAN möglich. ControlPlane-0 läuft dauerhaft; ohne ihn ist die Kubernetes-API nicht schreibbar, auch wenn ControlPlane-1 läuft (siehe capulus/capulus-ansible/04000_Betriebssystem/04002_Overview.md im Repo pkr-lab/docs).")
                     .font(.system(size: 12))
                     .foregroundStyle(Theme.textMuted)
 

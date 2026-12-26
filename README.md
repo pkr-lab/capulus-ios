@@ -14,7 +14,7 @@ Danach in Xcode das Team einstellen und ⌘R. Beim ersten Start den API-Token in
 
 ## Dokumentation
 
-[Überblick](https://github.com/pkr-lab/pkr-lab-docs/blob/main/capulus-ios/index.md) · [Installation](https://github.com/pkr-lab/pkr-lab-docs/blob/main/capulus-ios/installation.md) · [Konfiguration](https://github.com/pkr-lab/pkr-lab-docs/blob/main/capulus-ios/konfiguration.md) · [Nutzung](https://github.com/pkr-lab/pkr-lab-docs/blob/main/capulus-ios/nutzung.md) · [Releases](https://github.com/pkr-lab/pkr-lab-docs/blob/main/capulus-ios/releases.md)
+[Überblick](https://github.com/pkr-lab/docs/blob/main/capulus/capulus-ios/index.md) · [Installation](https://github.com/pkr-lab/docs/blob/main/capulus/capulus-ios/00000_Einrichtung/00001_Installation.md) · [Konfiguration](https://github.com/pkr-lab/docs/blob/main/capulus/capulus-ios/00000_Einrichtung/00002_Konfiguration.md) · [Nutzung](https://github.com/pkr-lab/docs/blob/main/capulus/capulus-ios/01000_Nutzung/01002_Nutzung.md) · [Releases](https://github.com/pkr-lab/docs/blob/main/capulus/capulus-ios/03000_Releases/03001_Releases.md)
 
 ## Lizenz
 
