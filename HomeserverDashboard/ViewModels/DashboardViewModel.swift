@@ -31,11 +31,6 @@ final class DashboardViewModel: ObservableObject {
         }
     }
 
-    func stopAutoRefresh() {
-        refreshTask?.cancel()
-        refreshTask = nil
-    }
-
     func fetchDashboard() async {
         isLoading = true
         error = nil

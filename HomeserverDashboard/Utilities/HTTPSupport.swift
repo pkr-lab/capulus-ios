@@ -15,20 +15,21 @@ enum HomeserverHTTP {
     }()
 
     static func data(for request: URLRequest, session: URLSession = HomeserverHTTP.session) async throws -> (Data, URLResponse) {
-        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<(Data, URLResponse), Error>) in
-            let task = session.dataTask(with: request) { data, response, error in
-                if let error {
-                    continuation.resume(throwing: error)
-                    return
-                }
-                guard let data, let response else {
-                    continuation.resume(throwing: URLError(.badServerResponse))
-                    return
-                }
-                continuation.resume(returning: (data, response))
-            }
-            task.resume()
+        try await Task { try await session.data(for: request) }.value
+    }
+
+    static func publicData(from url: URL, badStatus: (Int) -> Error) async throws -> Data {
+        let (data, response) = try await publicSession.data(from: url)
+        let status = (response as? HTTPURLResponse)?.statusCode ?? -1
+        guard status == 200 else {
+            throw badStatus(status)
         }
+        return data
+    }
+
+    static func publicJSON<T: Decodable>(from url: URL, badStatus: (Int) -> Error) async throws -> T {
+        let data = try await publicData(from: url, badStatus: badStatus)
+        return try JSONDecoder().decode(T.self, from: data)
     }
 
     static func successResponse(_ response: URLResponse, data: Data) throws -> HTTPURLResponse {

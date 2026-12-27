@@ -7,11 +7,9 @@ struct Alert: Codable, Identifiable, Equatable {
     let message: String
     let time: Int64
     let level: AlertLevel
-    let pollId: String?
 
     enum CodingKeys: String, CodingKey {
         case id, topic, title, message, time, level
-        case pollId = "poll_id"
     }
 
     init(from decoder: Decoder) throws {
@@ -21,7 +19,6 @@ struct Alert: Codable, Identifiable, Equatable {
         message = try container.decodeIfPresent(String.self, forKey: .message) ?? ""
         time = try container.decodeIfPresent(Int64.self, forKey: .time) ?? 0
         level = try container.decodeIfPresent(AlertLevel.self, forKey: .level) ?? .info
-        pollId = try container.decodeIfPresent(String.self, forKey: .pollId)
         id = try container.decodeIfPresent(String.self, forKey: .id) ?? "\(topic)-\(time)-\(title)"
     }
 }

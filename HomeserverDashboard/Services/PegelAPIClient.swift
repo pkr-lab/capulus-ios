@@ -11,9 +11,6 @@ enum PegelError: LocalizedError {
 final class PegelAPIClient {
     static let shared = PegelAPIClient()
 
-    private let session = HomeserverHTTP.publicSession
-    private let decoder = JSONDecoder()
-
     func getCurrentMeasurement() async throws -> PegelMeasurement {
         let url = Constants.Pegel.baseURL
             .appendingPathComponent("stations")
@@ -21,10 +18,6 @@ final class PegelAPIClient {
             .appendingPathComponent("W")
             .appendingPathComponent("currentmeasurement.json")
 
-        let (data, response) = try await session.data(from: url)
-        guard let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 200 else {
-            throw PegelError.requestFailed
-        }
-        return try decoder.decode(PegelMeasurement.self, from: data)
+        return try await HomeserverHTTP.publicJSON(from: url, badStatus: { _ in PegelError.requestFailed })
     }
 }

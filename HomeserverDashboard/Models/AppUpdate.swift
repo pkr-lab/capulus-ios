@@ -28,17 +28,14 @@ struct AppUpdate: Codable, Identifiable, Equatable {
 }
 
 struct UpdatesResponse: Codable, Equatable {
-    let updatedAt: Int64
     let repos: [AppUpdate]
 
     enum CodingKeys: String, CodingKey {
-        case updatedAt = "updated_at"
         case repos
     }
 
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        updatedAt = try container.decodeIfPresent(Int64.self, forKey: .updatedAt) ?? 0
         repos = try container.decodeIfPresent([AppUpdate].self, forKey: .repos) ?? []
     }
 }

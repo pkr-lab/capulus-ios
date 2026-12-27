@@ -12,9 +12,6 @@ enum NewsError: LocalizedError {
 final class NewsAPIClient {
     static let shared = NewsAPIClient()
 
-    private let session = HomeserverHTTP.publicSession
-    private let decoder = JSONDecoder()
-
     func getTopHeadline(from source: NewsSource) async throws -> NewsHeadline {
         switch source {
         case .tagesschau:
@@ -27,14 +24,10 @@ final class NewsAPIClient {
     }
 
     private func fetchTagesschau() async throws -> NewsHeadline {
-        let (data, response) = try await session.data(from: Constants.News.tagesschauURL)
-        guard let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 200 else {
-            throw NewsError.requestFailed
-        }
         let decoded: TagesschauResponse
         do {
-            decoded = try decoder.decode(TagesschauResponse.self, from: data)
-        } catch {
+            decoded = try await HomeserverHTTP.publicJSON(from: Constants.News.tagesschauURL, badStatus: { _ in NewsError.requestFailed })
+        } catch is DecodingError {
             throw NewsError.parsingFailed
         }
         guard let first = decoded.news.first else {
@@ -49,10 +42,7 @@ final class NewsAPIClient {
     }
 
     private func fetchFeed(url: URL, source: NewsSource) async throws -> NewsHeadline {
-        let (data, response) = try await session.data(from: url)
-        guard let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 200 else {
-            throw NewsError.requestFailed
-        }
+        let data = try await HomeserverHTTP.publicData(from: url, badStatus: { _ in NewsError.requestFailed })
 
         let parserDelegate = FeedFirstItemParser()
         let xmlParser = XMLParser(data: data)
