@@ -59,5 +59,5 @@ Auf Linux (auch in der Sandbox) gibt es weder Xcode noch Swift-Toolchain für iO
 
 - **Claude committet und pusht nicht.** Commits, Pushes und PRs macht ausschließlich der Nutzer. Änderungen nur im Arbeitsverzeichnis vorbereiten, am Ende kurz zusammenfassen und einen passenden Commit-Text vorschlagen. Ausnahme nur, wenn der Nutzer es in der jeweiligen Anfrage ausdrücklich verlangt.
 - Conventional Commits mit Scope = Bereich, Beschreibung auf Deutsch: `feat(alltag): …`, `fix(power): …`, `docs(…): …`. Typen: feat fix docs chore refactor test ci build perf style revert.
-  `feat`/`fix` lösen über semantic-release ein Release aus (zentraler Workflow in `pkr-lab/.github`, CHANGELOG.md und Tag `vX.Y.Z`). Der Commitlint-Check läuft auf PRs; lokal prüft `git config core.hooksPath .githooks` das Format.
+  `feat`/`fix` lösen über semantic-release ein Release aus (zentraler Workflow in `pkr-lab/.github`, Tag `vX.Y.Z` und GitHub-Release). `CHANGELOG.md` wird nicht mehr gepflegt (`changelog: false` in `release.yml`). Der Commitlint-Check läuft auf PRs; lokal prüft `git config core.hooksPath .githooks` das Format.
 - Ein PR = eine Änderung inkl. zugehöriger Doku. Renovate-PRs nicht manuell nachbauen.

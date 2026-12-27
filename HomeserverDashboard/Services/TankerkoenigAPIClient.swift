@@ -17,9 +17,6 @@ enum TankerkoenigError: LocalizedError {
 final class TankerkoenigAPIClient {
     static let shared = TankerkoenigAPIClient()
 
-    private let session = HomeserverHTTP.publicSession
-    private let decoder = JSONDecoder()
-
     func getPrices(stationIDs: [String]) async throws -> [String: TankerkoenigPricesResponse.StationPrices] {
         var components = URLComponents(url: Constants.Tankerkoenig.baseURL.appendingPathComponent("prices.php"), resolvingAgainstBaseURL: false)!
         components.queryItems = [
@@ -60,13 +57,11 @@ final class TankerkoenigAPIClient {
     }
 
     private func get<T: Decodable>(_ components: URLComponents) async throws -> T {
-        let (data, response) = try await session.data(from: components.url!)
-        guard let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 200 else {
-            throw TankerkoenigError.requestFailed("Tankerkönig antwortete mit HTTP \((response as? HTTPURLResponse)?.statusCode ?? -1).")
-        }
         do {
-            return try decoder.decode(T.self, from: data)
-        } catch {
+            return try await HomeserverHTTP.publicJSON(from: components.url!, badStatus: { status in
+                TankerkoenigError.requestFailed("Tankerkönig antwortete mit HTTP \(status).")
+            })
+        } catch is DecodingError {
             throw TankerkoenigError.requestFailed("Antwort von Tankerkönig konnte nicht gelesen werden.")
         }
     }

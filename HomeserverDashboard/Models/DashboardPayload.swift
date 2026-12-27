@@ -5,12 +5,10 @@ struct DashboardPayload: Codable, Equatable {
     let hosts: [HostMetrics]
     let status: [ServiceStatus]
     let serviceActivity: [ServiceActivity]
-    let updatedAt: Int64
 
     enum CodingKeys: String, CodingKey {
         case alerts, hosts, status
         case serviceActivity = "service_activity"
-        case updatedAt = "updated_at"
     }
 
     init(from decoder: Decoder) throws {
@@ -19,6 +17,5 @@ struct DashboardPayload: Codable, Equatable {
         hosts = try container.decodeIfPresent([HostMetrics].self, forKey: .hosts) ?? []
         status = try container.decodeIfPresent([ServiceStatus].self, forKey: .status) ?? []
         serviceActivity = try container.decodeIfPresent([ServiceActivity].self, forKey: .serviceActivity) ?? []
-        updatedAt = try container.decodeIfPresent(Int64.self, forKey: .updatedAt) ?? 0
     }
 }

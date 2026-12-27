@@ -10,6 +10,7 @@ final class PowerViewModel: ObservableObject {
 
     @Published var pendingAction: PowerTarget?
     @Published var actionError: String?
+    @Published var homeserverShutdownError: String?
 
     @Published var pendingRemoteWol: RemoteWolTarget?
     @Published var remoteWolError: String?
@@ -35,6 +36,7 @@ final class PowerViewModel: ObservableObject {
         brightness = percent
         do {
             brightness = try await apiClient.setBrightness(percent: percent)
+            brightnessError = nil
         } catch {
             brightnessError = error.localizedDescription
         }
@@ -55,10 +57,16 @@ final class PowerViewModel: ObservableObject {
     func shutdown(_ target: PowerTarget, code: String? = nil) async {
         pendingAction = target
         actionError = nil
+        if target == .homeserver {
+            homeserverShutdownError = nil
+        }
         do {
             try await apiClient.shutdown(target: target, code: code)
         } catch {
             actionError = error.localizedDescription
+            if target == .homeserver {
+                homeserverShutdownError = error.localizedDescription
+            }
         }
         pendingAction = nil
         await DashboardViewModel.shared.fetchDashboard()

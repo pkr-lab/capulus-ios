@@ -8,8 +8,6 @@ struct TankstellenView: View {
     @State private var isLoading = false
 
     private let client = TankerkoenigAPIClient.shared
-    @ObservedObject private var locationManager = LocationManager.shared
-    @State private var showingSettings = false
 
     var body: some View {
         NavigationView {
@@ -23,20 +21,9 @@ struct TankstellenView: View {
                 }
             }
             .navigationTitle("Tankstellen")
-            .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button {
-                        showingSettings = true
-                    } label: {
-                        Image(systemName: "gearshape")
-                    }
-                }
-            }
+            .settingsButton()
             .refreshable { await load() }
             .task { await load() }
-            .sheet(isPresented: $showingSettings) {
-                SettingsView()
-            }
         }
     }
 
@@ -96,7 +83,7 @@ struct TankstellenView: View {
 
     private func loadNearestStation() async {
         do {
-            let location = try await locationManager.requestLocation()
+            let location = try await LocationManager.shared.requestLocation()
             let nearby = try await client.getNearbyStations(
                 latitude: location.coordinate.latitude,
                 longitude: location.coordinate.longitude,

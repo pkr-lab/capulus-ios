@@ -1,5 +1,4 @@
 import CoreLocation
-import Combine
 
 enum LocationError: LocalizedError {
     case denied
@@ -9,10 +8,9 @@ enum LocationError: LocalizedError {
     }
 }
 
-final class LocationManager: NSObject, ObservableObject, CLLocationManagerDelegate {
+@MainActor
+final class LocationManager: NSObject, CLLocationManagerDelegate {
     static let shared = LocationManager()
-
-    @Published private(set) var authorizationStatus: CLAuthorizationStatus = .notDetermined
 
     private let manager = CLLocationManager()
     private var continuation: CheckedContinuation<CLLocation, Error>?
@@ -21,7 +19,6 @@ final class LocationManager: NSObject, ObservableObject, CLLocationManagerDelega
         super.init()
         manager.delegate = self
         manager.desiredAccuracy = kCLLocationAccuracyHundredMeters
-        authorizationStatus = manager.authorizationStatus
     }
 
     func requestLocation() async throws -> CLLocation {
@@ -48,27 +45,32 @@ final class LocationManager: NSObject, ObservableObject, CLLocationManagerDelega
         }
     }
 
-    func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
-        authorizationStatus = manager.authorizationStatus
+    nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+        Task { @MainActor in self.handleAuthorizationChange() }
+    }
+
+    nonisolated func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
+        guard let location = locations.last else { return }
+        Task { @MainActor in self.finish(.success(location)) }
+    }
+
+    nonisolated func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
+        Task { @MainActor in self.finish(.failure(error)) }
+    }
+
+    private func handleAuthorizationChange() {
         switch manager.authorizationStatus {
         case .authorizedWhenInUse, .authorizedAlways:
             if continuation != nil { manager.requestLocation() }
         case .denied, .restricted:
-            continuation?.resume(throwing: LocationError.denied)
-            continuation = nil
+            finish(.failure(LocationError.denied))
         default:
             break
         }
     }
 
-    func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
-        guard let location = locations.last else { return }
-        continuation?.resume(returning: location)
-        continuation = nil
-    }
-
-    func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
-        continuation?.resume(throwing: error)
+    private func finish(_ result: Result<CLLocation, Error>) {
+        continuation?.resume(with: result)
         continuation = nil
     }
 }

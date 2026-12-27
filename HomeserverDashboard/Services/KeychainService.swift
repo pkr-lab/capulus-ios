@@ -67,13 +67,16 @@ final class KeychainService {
             kSecAttrAccount as String: account,
         ]
 
-        SecItemDelete(query as CFDictionary)
+        let attributes: [String: Any] = [
+            kSecValueData as String: data,
+            kSecAttrAccessible as String: kSecAttrAccessibleWhenUnlockedThisDeviceOnly,
+        ]
 
-        var newItem = query
-        newItem[kSecValueData as String] = data
-        newItem[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
-
-        let status = SecItemAdd(newItem as CFDictionary, nil)
+        var status = SecItemUpdate(query as CFDictionary, attributes as CFDictionary)
+        if status == errSecItemNotFound {
+            let newItem = query.merging(attributes) { _, new in new }
+            status = SecItemAdd(newItem as CFDictionary, nil)
+        }
         guard status == errSecSuccess else {
             throw KeychainError.unhandled(status)
         }

@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum Theme {
-    // MARK: Brand colors (--color-* in style.css)
+    // MARK: Brand colors
     static let primary = Color(hex: 0x0f3a5d)
     static let primaryLight = Color(hex: 0x1c5d8f)
     static let accent = Color(hex: 0xd32f2f)
@@ -11,16 +11,14 @@ enum Theme {
     static let textPrimary = Color(hex: 0xe8ecf5)
     static let textMuted = Color(hex: 0xa9b3c9)
 
-    // MARK: Glassmorphism (--glass-* in style.css)
+    // MARK: Glassmorphism
     static let glassBackground = Color.white.opacity(0.06)
     static let glassBackgroundStrong = Color.white.opacity(0.10)
     static let glassBorder = Color.white.opacity(0.14)
 
-    // MARK: Radius scale (--radius-* in style.css)
+    // MARK: Radius scale
     static let radiusSmall: CGFloat = 8
     static let radiusMedium: CGFloat = 16
-    static let radiusLarge: CGFloat = 24
-    static let radiusPill: CGFloat = 999
 
     // MARK: Status colors (semantic, not brand — green/orange/red keep
     static let statusGood = Color(hex: 0x34c759)

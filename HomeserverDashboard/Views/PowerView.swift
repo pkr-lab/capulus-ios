@@ -5,7 +5,6 @@ struct PowerView: View {
     @ObservedObject private var powerViewModel = PowerViewModel.shared
     @State private var sliderValue: Double = 50
     @State private var isEditingBrightness = false
-    @State private var showingSettings = false
     @State private var confirmingShutdown: PowerTarget?
     @State private var showingHomeserverWarning = false
 
@@ -22,15 +21,7 @@ struct PowerView: View {
                 }
             }
             .navigationTitle("Steuerung")
-            .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button {
-                        showingSettings = true
-                    } label: {
-                        Image(systemName: "gearshape")
-                    }
-                }
-            }
+            .settingsButton()
             .task {
                 await powerViewModel.loadBrightness()
                 if let brightness = powerViewModel.brightness {
@@ -40,9 +31,6 @@ struct PowerView: View {
             .onChange(of: powerViewModel.brightness) { newValue in
                 guard !isEditingBrightness, let newValue else { return }
                 sliderValue = Double(newValue)
-            }
-            .sheet(isPresented: $showingSettings) {
-                SettingsView()
             }
             .confirmationDialog(
                 confirmingShutdown.map { "\($0.displayName) wirklich herunterfahren?" } ?? "",
@@ -68,13 +56,13 @@ struct PowerView: View {
                     onConfirm: { code in
                         Task {
                             await powerViewModel.shutdown(.homeserver, code: code)
-                            if powerViewModel.actionError == nil {
+                            if powerViewModel.homeserverShutdownError == nil {
                                 showingHomeserverWarning = false
                             }
                         }
                     },
                     onCancel: { showingHomeserverWarning = false },
-                    error: powerViewModel.actionError
+                    error: powerViewModel.homeserverShutdownError
                 )
             }
         }
@@ -101,9 +89,12 @@ struct PowerView: View {
                 onShutdown: { confirmingShutdown = .worker1 }
             )
             HomeserverPowerCard(
-                isOnline: host(Constants.HostID.homeserver)?.online ?? true,
+                isOnline: host(Constants.HostID.homeserver)?.online,
                 isBusy: powerViewModel.pendingAction == .homeserver,
-                onShutdown: { showingHomeserverWarning = true }
+                onShutdown: {
+                    powerViewModel.homeserverShutdownError = nil
+                    showingHomeserverWarning = true
+                }
             )
 
             RemoteWolCard(
@@ -194,16 +185,7 @@ private struct PowerTargetCard: View {
     var body: some View {
         SectionCard(title: target.displayName, systemImage: "desktopcomputer") {
             VStack(alignment: .leading, spacing: 12) {
-                HStack(spacing: 6) {
-                    StatusDot(color: isOnline ? Theme.statusGood : Theme.textMuted)
-                    Text(isOnline ? "Online" : "Offline")
-                        .font(.system(size: 13))
-                        .foregroundStyle(Theme.textMuted)
-                    Spacer()
-                    if isBusy {
-                        ProgressView().tint(Theme.textPrimary)
-                    }
-                }
+                OnlineStatusRow(isOnline: isOnline, offlineText: "Offline", offlineColor: Theme.textMuted, isBusy: isBusy)
 
                 HStack(spacing: 12) {
                     Button(action: onWake) {
@@ -232,13 +214,7 @@ private struct ControlPlaneStatusCard: View {
     var body: some View {
         SectionCard(title: name, systemImage: "server.rack") {
             VStack(alignment: .leading, spacing: 12) {
-                HStack(spacing: 6) {
-                    StatusDot(color: isOnline ? Theme.statusGood : Theme.statusBad)
-                    Text(isOnline ? "Online" : "Nicht erreichbar")
-                        .font(.system(size: 13))
-                        .foregroundStyle(Theme.textMuted)
-                    Spacer()
-                }
+                OnlineStatusRow(isOnline: isOnline)
 
                 Text("Läuft dauerhaft und wird nicht per Wake-on-LAN oder Shutdown gesteuert.")
                     .font(.system(size: 12))
@@ -249,23 +225,14 @@ private struct ControlPlaneStatusCard: View {
 }
 
 private struct HomeserverPowerCard: View {
-    let isOnline: Bool
+    let isOnline: Bool?
     let isBusy: Bool
     let onShutdown: () -> Void
 
     var body: some View {
         SectionCard(title: "Homeserver", systemImage: "server.rack") {
             VStack(alignment: .leading, spacing: 12) {
-                HStack(spacing: 6) {
-                    StatusDot(color: isOnline ? Theme.statusGood : Theme.statusBad)
-                    Text(isOnline ? "Online" : "Nicht erreichbar")
-                        .font(.system(size: 13))
-                        .foregroundStyle(Theme.textMuted)
-                    Spacer()
-                    if isBusy {
-                        ProgressView().tint(Theme.textPrimary)
-                    }
-                }
+                OnlineStatusRow(isOnline: isOnline, isBusy: isBusy)
 
                 Text("Kein Wake-on-LAN möglich. ControlPlane-0 läuft dauerhaft; ohne ihn ist die Kubernetes-API nicht schreibbar, auch wenn ControlPlane-1 läuft (siehe capulus/capulus-ansible/04000_Betriebssystem/04002_Overview.md im Repo pkr-lab/docs).")
                     .font(.system(size: 12))

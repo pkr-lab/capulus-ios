@@ -31,18 +31,16 @@ final class HomeserverAPIClient {
     }
 
     func getDashboard() async throws -> DashboardPayload {
-        let (data, _) = try await request(method: "GET", path: "/api/dashboard")
-        return try decode(DashboardPayload.self, from: data)
+        try await get("/api/dashboard")
     }
 
     func getUpdates() async throws -> UpdatesResponse {
-        let (data, _) = try await request(method: "GET", path: "/api/updates")
-        return try decode(UpdatesResponse.self, from: data)
+        try await get("/api/updates")
     }
 
     func getBrightness() async throws -> Int {
-        let (data, _) = try await request(method: "GET", path: "/api/brightness")
-        return try decode(BrightnessResponse.self, from: data).percent
+        let response: BrightnessResponse = try await get("/api/brightness")
+        return response.percent
     }
 
     func setBrightness(percent: Int) async throws -> Int {
@@ -62,6 +60,11 @@ final class HomeserverAPIClient {
     }
 
     // MARK: - Request plumbing
+
+    private func get<T: Decodable>(_ path: String) async throws -> T {
+        let (data, _) = try await request(method: "GET", path: path)
+        return try decode(T.self, from: data)
+    }
 
     private func decode<T: Decodable>(_ type: T.Type, from data: Data) throws -> T {
         do {

@@ -56,16 +56,31 @@ targets:
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         ENABLE_PREVIEWS: true
         ENABLE_USER_SCRIPT_SANDBOXING: false
-    scheme:
-      testTargets: []
-      gatherCoverageData: false
+  HomeserverDashboardTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: HomeserverDashboardTests
+    dependencies:
+      - target: HomeserverDashboard
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: true
+        SWIFT_VERSION: "5.0"
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Homeserver Dashboard.app/Homeserver Dashboard"
+        BUNDLE_LOADER: "$(TEST_HOST)"
 
 schemes:
   HomeserverDashboard:
     build:
       targets:
         HomeserverDashboard: all
+        HomeserverDashboardTests: [test]
     run:
       config: Debug
+    test:
+      config: Debug
+      targets:
+        - HomeserverDashboardTests
     archive:
       config: Release

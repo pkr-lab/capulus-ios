@@ -11,9 +11,6 @@ enum WeatherError: LocalizedError {
 final class WeatherAPIClient {
     static let shared = WeatherAPIClient()
 
-    private let session = HomeserverHTTP.publicSession
-    private let decoder = JSONDecoder()
-
     func getForecast() async throws -> WeatherForecast {
         var components = URLComponents(url: Constants.Weather.openMeteoForecastURL, resolvingAgainstBaseURL: false)!
         components.queryItems = [
@@ -25,10 +22,6 @@ final class WeatherAPIClient {
             URLQueryItem(name: "forecast_days", value: "2"),
         ]
 
-        let (data, response) = try await session.data(from: components.url!)
-        guard let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 200 else {
-            throw WeatherError.requestFailed
-        }
-        return try decoder.decode(WeatherForecast.self, from: data)
+        return try await HomeserverHTTP.publicJSON(from: components.url!, badStatus: { _ in WeatherError.requestFailed })
     }
 }
